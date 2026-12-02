@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { loadPostHog } from "../lib/analytics";
 import { applyPalette, paletteId, palettes } from "./palettes";
 
 const themes = [null, ...palettes];
@@ -48,11 +49,33 @@ export default function ThemePanel() {
     setOpen(true);
   }
 
+  const selectTheme = useCallback((index: number) => {
+    if (index === selected) return;
+    const theme = themes[index];
+    applyPalette(theme);
+    setSelected(index);
+    void loadPostHog()?.then(posthog => {
+      posthog?.capture("theme_selected", { theme: theme?.name ?? monochromeName });
+    });
+  }, [selected]);
+
   function choose() {
-    applyPalette(current);
-    setSelected(preview);
+    selectTheme(preview);
     dialogRef.current?.close();
   }
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const desktop = window.matchMedia("(width > 820px) and (hover: hover) and (pointer: fine)");
+    function applyDesktopTheme() {
+      if (desktop.matches && dialogRef.current?.open) {
+        selectTheme(preview);
+      }
+    }
+    applyDesktopTheme();
+    desktop.addEventListener("change", applyDesktopTheme);
+    return () => desktop.removeEventListener("change", applyDesktopTheme);
+  }, [open, preview, selectTheme]);
 
   useEffect(() => {
     if (open) activeCardRef.current?.focus({ preventScroll: true });
@@ -196,9 +219,6 @@ export default function ThemePanel() {
           </div>
           <div className="galleryCaption">
             <h2 aria-live="polite" aria-atomic="true">{currentName}</h2>
-            <button type="button" className="galleryApply" onClick={choose}>
-              Apply theme
-            </button>
           </div>
           <button type="button" className="galleryArrow prev" aria-label="Previous theme"
             onClick={() => setPreview(index => wrap(index - 1))}>‹</button>
