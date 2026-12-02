@@ -118,6 +118,16 @@ export default function ParticleField() {
     document.addEventListener("mouseleave", onMouseLeave);
     window.addEventListener("scroll", onScroll, { passive: true });
 
+    const root = document.documentElement;
+    const updateColor = () => {
+      ctx.fillStyle = root.dataset.palette
+        ? getComputedStyle(root).getPropertyValue("--accent-ink").trim()
+        : root.dataset.theme === "light" ? "#3f3f46" : "#e4e4e7";
+    };
+    updateColor();
+    const colorObserver = new MutationObserver(updateColor);
+    colorObserver.observe(root, { attributes: true, attributeFilter: ["data-theme", "data-palette"] });
+
     const onResize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
@@ -129,6 +139,7 @@ export default function ParticleField() {
       canvas.width = width * window.devicePixelRatio;
       canvas.height = height * window.devicePixelRatio;
       ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+      updateColor();
       initParticles(width, totalHeight);
     };
     window.addEventListener("resize", onResize);
@@ -138,10 +149,6 @@ export default function ParticleField() {
     const animate = () => {
       const time = Date.now() * 0.0008; // slow, ambient clock
       ctx.clearRect(0, 0, width, height);
-
-      const theme = document.documentElement.getAttribute("data-theme");
-      const isDark = theme === "dark" || !theme;
-      const rgb = isDark ? "228, 228, 231" : "63, 63, 70"; // zinc-200 vs zinc-700
 
       const particleLength = particles.length;
       for (let i = 0; i < particleLength; i++) {
@@ -196,7 +203,7 @@ export default function ParticleField() {
           if (finalAlpha > 0.01) {
             ctx.beginPath();
             ctx.arc(drawX, drawY, p.size, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(${rgb}, ${finalAlpha})`;
+            ctx.globalAlpha = finalAlpha;
             ctx.fill();
           }
         }
@@ -209,6 +216,7 @@ export default function ParticleField() {
 
     return () => {
       clearTimeout(layoutTimer);
+      colorObserver.disconnect();
       cancelAnimationFrame(animFrame);
       window.removeEventListener("mousemove", onMouseMove);
       document.removeEventListener("mouseleave", onMouseLeave);

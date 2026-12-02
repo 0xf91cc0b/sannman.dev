@@ -53,7 +53,6 @@ export default function RootLayout({
               url: "https://sannman.dev",
               sameAs: [
                 "https://github.com/0xf91cc0b",
-                "https://instagram.com/sannman.ai",
                 "https://linkedin.com/in/sannman",
               ],
               jobTitle: "AI/ML Student",

@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import ParticleField from "./ParticleField";
+import ThemePanel from "./ThemePanel";
 
 const links = [
   { label: "GitHub", href: "https://github.com/0xf91cc0b" },
-  { label: "Instagram", href: "https://instagram.com/sannman.ai" },
   { label: "LinkedIn", href: "https://linkedin.com/in/sannman" },
-  { label: "Email", href: "mailto:1@sannman.dev"}
+  { label: "Email", href: "mailto:playsnoob82@gmail.com" },
 ];
 
 function PythonIcon() {
@@ -54,33 +54,7 @@ const education = [
   },
 ];
 
-function SunIcon() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="5" />
-      <line x1="12" y1="1" x2="12" y2="3" />
-      <line x1="12" y1="21" x2="12" y2="23" />
-      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-      <line x1="1" y1="12" x2="3" y2="12" />
-      <line x1="21" y1="12" x2="23" y2="12" />
-      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-    </svg>
-  );
-}
-
-function MoonIcon() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-    </svg>
-  );
-}
-
 export default function Home() {
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
-  const cardRef = useRef<HTMLAnchorElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [mumbaiTime, setMumbaiTime] = useState("");
 
@@ -90,36 +64,6 @@ export default function Home() {
       window.history.scrollRestoration = "manual";
     }
     window.scrollTo(0, 0);
-  }, []);
-
-  useEffect(() => {
-    const saved = localStorage.getItem("theme") as "dark" | "light" | null;
-    const initial = saved || "dark";
-    setTheme(initial);
-    document.documentElement.setAttribute("data-theme", initial);
-  }, []);
-
-  function toggleTheme() {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    document.documentElement.setAttribute("data-theme", next);
-    localStorage.setItem("theme", next);
-  }
-
-  useEffect(() => {
-    const card = cardRef.current;
-    if (!card) return;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      const rect = card.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 100;
-      const y = ((e.clientY - rect.top) / rect.height) * 100;
-      card.style.setProperty("--mouse-x", `${x}%`);
-      card.style.setProperty("--mouse-y", `${y}%`);
-    };
-
-    card.addEventListener("mousemove", handleMouseMove);
-    return () => card.removeEventListener("mousemove", handleMouseMove);
   }, []);
 
   useEffect(() => {
@@ -167,14 +111,7 @@ export default function Home() {
   return (
     <>
       <div className="scrollProgress" style={{ width: `${scrollProgress}%` }} />
-      <button
-        className="themeToggle"
-        onClick={toggleTheme}
-        aria-label="Toggle theme"
-        title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-      >
-        {theme === "dark" ? <SunIcon /> : <MoonIcon />}
-      </button>
+      <ThemePanel />
       <ParticleField />
       <main>
         {/* ── Hero ── */}
@@ -187,7 +124,7 @@ export default function Home() {
             </div>
 
             <h1>
-              Hi, I&apos;m <span className="nameGradient">Sannman</span>.
+              Hi, I&apos;m <span className="heroName">Sannman</span>.
             </h1>
 
             <p className="lead">
@@ -276,7 +213,6 @@ export default function Home() {
           <div className="sectionLabel">Featured Project</div>
 
           <a
-            ref={cardRef}
             className="projectCard"
             href="https://github.com/sannman/Yfin"
             target="_blank"
